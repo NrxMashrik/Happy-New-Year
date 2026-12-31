@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      height: 100vh;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      cursor: crosshair;
+    }
+
+    /* Stars */
+    #stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Canvas for fireworks */
+    #fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Confetti canvas */
+    #confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Main text */
+    .container {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .year {
+      font-size: clamp(4rem, 15vw, 10rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffd700, #ff6b6b, #c44569, #f8b500, #ffd700);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShift 4s ease infinite, glow 2s ease-in-out infinite alternate;
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+      margin-bottom: 0.2em;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6)); }
+      to { filter: drop-shadow(0 0 40px rgba(255, 100, 100, 0.8)); }
+    }
+
+    .message {
+      font-size: clamp(1.5rem, 5vw, 3.5rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8),
+                   0 0 40px rgba(255, 182, 193, 0.6);
+      animation: pulse 2s ease-in-out infinite;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.9; }
+    }
+
+    .subtitle {
+      font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      animation: fadeInUp 2s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Click hint */
+    .hint {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      z-index: 20;
+      animation: fadeHint 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes fadeHint {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: gold;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stars"></div>
+  <canvas id="fireworks"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <div class="year">2027</div>
+    <div class="message">Happy New Year!</div>
+    <div class="subtitle">Wishing you joy, health & success</div>
+  </div>
+
+  <div class="hint">Click anywhere for fireworks ✨</div>
+
+  <script>
+    // ========== STARS ==========
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 150; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+      star.style.animationDelay = Math.random() * 5 + 's';
+      starsContainer.appendChild(star);
+    }
+
+    // ========== CANVASES ==========
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confetti');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    let fireworks = [];
+    let particles = [];
+    let confettiPieces = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Firework {
+      constructor(x, y, targetY) {
+        this.x = x;
+        this.y = y;
+        this.targetY = targetY;
+        this.speed = 4 + Math.random() * 3;
+        this.angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.3;
+        this.vx = Math.cos(this.angle) * this.speed;
+        this.vy = Math.sin(this.angle) * this.speed;
+        this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        this.trail = [];
+        this.exploded = false;
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 12) this.trail.shift();
+
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.04; // gravity
+
+        if (this.vy >= 0 || this.y <= this.targetY) {
+          this.explode();
+          this.exploded = true;
+        }
+      }
+
+      explode() {
+        const count = 60 + Math.floor(Math.random() * 40);
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle(this.x, this.y, this.color));
+        }
+      }
+
+      draw() {
+        ctx.beginPath();
+        for (let i = 0; i < this.trail.length; i++) {
+          const p = this.trail[i];
+          const alpha = i / this.trail.length;
+          ctx.fillStyle = this.color.replace(')', `, ${alpha})`).replace('hsl', 'hsla');
+          ctx.fillRect(p.x, p.y, 3, 3);
+        }
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x - 2, this.y - 2, 4, 4);
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 1;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.life = 1;
+        this.decay = Math.random() * 0.015 + 0.008;
+        this.size = Math.random() * 3 + 1;
+        this.gravity = 0.05;
+      }
+
+      update() {
+        this.vx *= 0.98;
+        this.vy *= 0.98;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+      }
+
+      draw() {
+        ctx.globalAlpha = this.life;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function launchFirework(x, y) {
+      const startY = canvas.height;
+      const targetY = y || Math.random() * canvas.height * 0.5 + 50;
+      fireworks.push(new Firework(x || Math.random() * canvas.width, startY, targetY));
+    }
+
+    // Auto launch fireworks
+    setInterval(() => {
+      if (fireworks.length < 6) {
+        launchFirework();
+      }
+    }, 800);
+
+    // Click / tap to launch fireworks + confetti
+    function handleInteraction(e) {
+      e.preventDefault();
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      if (x == null) return;
+      launchFirework(x, y);
+      createConfettiBurst(x, y);
+    }
+    document.addEventListener('click', handleInteraction);
+    document.addEventListener('touchstart', handleInteraction, { passive: false });
+
+    function animateFireworks() {
+      ctx.fillStyle = 'rgba(9, 10, 15, 0.15)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Update & draw fireworks
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update();
+        fireworks[i].draw();
+        if (fireworks[i].exploded) {
+          fireworks.splice(i, 1);
+        }
+      }
+
+      // Update & draw particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    // ========== CONFETTI ==========
+    const colors = ['#ff6b6b', '#ffd700', '#4ecdc4', '#ff9ff3', '#54a0ff', '#5f27cd', '#01a3a4', '#feca57'];
+
+    class Confetti {
+      constructor(x, y, burst = false) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.vx = (Math.random() - 0.5) * (burst ? 15 : 4);
+        this.vy = burst ? (Math.random() * -10 - 5) : (Math.random() * 3 + 1);
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = (Math.random() - 0.5) * 10;
+        this.opacity = 1;
+        this.shape = Math.random() > 0.5 ? 'rect' : 'circle';
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.1;
+        this.vx *= 0.99;
+        this.rotation += this.rotationSpeed;
+        if (this.y > confettiCanvas.height + 20) {
+          this.opacity = 0;
+        }
+      }
+
+      draw() {
+        confettiCtx.save();
+        confettiCtx.translate(this.x, this.y);
+        confettiCtx.rotate((this.rotation * Math.PI) / 180);
+        confettiCtx.globalAlpha = this.opacity;
+        confettiCtx.fillStyle = this.color;
+
+        if (this.shape === 'rect') {
+          confettiCtx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+        } else {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+          confettiCtx.fill();
+        }
+        confettiCtx.restore();
+      }
+    }
+
+    function createConfettiBurst(x, y) {
+      for (let i = 0; i < 40; i++) {
+        confettiPieces.push(new Confetti(x, y, true));
+      }
+    }
+
+    // Continuous light confetti rain
+    setInterval(() => {
+      if (confettiPieces.length < 100) {
+        confettiPieces.push(new Confetti(Math.random() * confettiCanvas.width, -10));
+      }
+    }, 150);
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        confettiPieces[i].update();
+        confettiPieces[i].draw();
+        if (confettiPieces[i].opacity <= 0) {
+          confettiPieces.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // Initial burst after short delay
+    setTimeout(() => {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          launchFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.4 + 50);
+        }, i * 200);
+      }
+      createConfettiBurst(canvas.width / 2, canvas.height / 3);
+    }, 500);
+  </script>
+</body>
+</html>
